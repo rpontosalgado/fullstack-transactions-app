@@ -31,15 +31,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   async function login(email: string, password: string) {
     const { data } = await apiClient.post('/auth/login', { email, password });
     setToken(data.token);
-    const payload = JSON.parse(atob(data.token.split('.')[1]));
-    setUser({ id: payload.id, email: payload.email, role: payload.role });
+    setUser(data.user);
   }
 
   async function register(name: string, email: string, cpf: string, password: string) {
     const { data } = await apiClient.post('/auth/register', { name, email, cpf, password });
     setToken(data.token);
-    const payload = JSON.parse(atob(data.token.split('.')[1]));
-    setUser({ id: payload.id, email: payload.email, role: payload.role });
+    setUser(data.user);
   }
 
   function logout() {
