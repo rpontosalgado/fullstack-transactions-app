@@ -1,6 +1,7 @@
 import { Op } from 'sequelize';
 import { User } from '../models/User';
 import { Transaction } from '../models/Transaction';
+import { parseSpreadsheet } from '../utils/spreadsheet';
 import type { TransactionQueryInput } from '../validators/schemas';
 
 export async function listTransactions(filters: TransactionQueryInput, userId?: number) {
@@ -57,4 +58,76 @@ export async function listTransactions(filters: TransactionQueryInput, userId?: 
   });
 
   return { data: rows, page, limit, total: count };
+}
+
+export async function uploadTransactions(fileBuffer: Buffer) {
+  const rows = parseSpreadsheet(fileBuffer);
+
+  if (rows.length === 0) {
+    return { imported: 0, skipped: 0, errors: ['Could not parse any rows from file'] };
+  }
+
+  const users = await User.findAll();
+  const userByCPF = new Map<string, User>();
+  for (const user of users) {
+    if (user.cpf) {
+      userByCPF.set(user.cpf, user);
+    }
+  }
+
+  const validStatuses: Array<Transaction['status']> = ['Aprovado', 'Reprovado', 'Em avaliação'];
+  const toCreate: Array<{
+    userId: number;
+    cpf: string;
+    description: string;
+    transDate: string;
+    points: number;
+    value: number;
+    status: Transaction['status'];
+  }> = [];
+  const errors: string[] = [];
+  let skipped = 0;
+
+  for (let i = 0; i < rows.length; i++) {
+    const row = rows[i];
+    const rowNum = i + 2;
+
+    const user = userByCPF.get(row.cpf);
+    if (!user) {
+      skipped++;
+      errors.push(`Row ${rowNum}: CPF ${row.cpf} not found`);
+      continue;
+    }
+
+    const status = row.status as Transaction['status'];
+    if (!validStatuses.includes(status)) {
+      skipped++;
+      errors.push(`Row ${rowNum}: Invalid status "${status}"`);
+      continue;
+    }
+
+    if (!row.description || !row.transDate) {
+      skipped++;
+      errors.push(`Row ${rowNum}: Missing required fields`);
+      continue;
+    }
+
+    toCreate.push({
+      userId: user.id,
+      cpf: row.cpf,
+      description: row.description,
+      transDate: row.transDate,
+      points: row.points,
+      value: row.value,
+      status,
+    });
+  }
+
+  await Transaction.bulkCreate(toCreate);
+
+  return {
+    imported: toCreate.length,
+    skipped,
+    errors,
+  };
 }

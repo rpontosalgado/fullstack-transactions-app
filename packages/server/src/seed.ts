@@ -14,24 +14,28 @@ async function seed() {
         {
           name: 'Admin',
           email: 'admin@nexdigital.com',
+          cpf: '000.000.000-00',
           password: hash('admin123'),
           role: 'admin' as const,
         },
         {
           name: 'João Silva',
           email: 'joao@email.com',
+          cpf: '28227930000',
           password: hash('password123'),
           role: 'user' as const,
         },
         {
           name: 'Maria Souza',
           email: 'maria@email.com',
+          cpf: '11122233344',
           password: hash('password123'),
           role: 'user' as const,
         },
         {
           name: 'Pedro Costa',
           email: 'pedro@email.com',
+          cpf: '55566677788',
           password: hash('password123'),
           role: 'user' as const,
         },

@@ -1,0 +1,49 @@
+import xlsx from 'xlsx';
+
+interface SpreadsheetRow {
+  cpf: string;
+  description: string;
+  transDate: string;
+  points: number;
+  value: number;
+  status: string;
+}
+
+function normalizeCPF(cpf: string): string {
+  if (!cpf) return '';
+  return cpf.replace(/[^\d]/g, '');
+}
+
+function formatDate(value: unknown): string {
+  if (typeof value === 'number') {
+    const parsed = xlsx.SSF.parse_date_code(value);
+    const month = String(parsed.m).padStart(2, '0');
+    const day = String(parsed.d).padStart(2, '0');
+    return `${parsed.y}-${month}-${day}`;
+  }
+  return String(value ?? '').trim();
+}
+
+export function parseSpreadsheet(buffer: Buffer): SpreadsheetRow[] {
+  const workbook = xlsx.read(buffer, { type: 'buffer' });
+  const sheetName = workbook.SheetNames[0];
+  const sheet = workbook.Sheets[sheetName];
+  const data: unknown[][] = xlsx.utils.sheet_to_json(sheet, { header: 1 });
+
+  if (data.length < 2) {
+    return [];
+  }
+
+  const rows = data.slice(1).map((row) => {
+    const cpf = normalizeCPF(String(row[0] ?? ''));
+    const description = String(row[1] ?? '').trim();
+    const transDate = formatDate(row[2]);
+    const points = Number(row[3]) || 0;
+    const value = Number(row[4]) || 0;
+    const status = String(row[5] ?? '').trim();
+
+    return { cpf, description, transDate, points, value, status };
+  });
+
+  return rows;
+}
