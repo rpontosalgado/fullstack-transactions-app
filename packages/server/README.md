@@ -50,6 +50,7 @@ POST /api/auth/register
 {
   "name": "string (required)",
   "email": "string (required, valid email)",
+  "cpf": "string (required)",
   "password": "string (required, min 6 chars)"
 }
 ```

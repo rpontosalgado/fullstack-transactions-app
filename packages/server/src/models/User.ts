@@ -8,7 +8,7 @@ export class User extends Model<
   declare id: CreationOptional<string>;
   declare name: string;
   declare email: string;
-  declare cpf: string | null;
+  declare cpf: string;
   declare password: string;
   declare role: 'admin' | 'user';
 }
@@ -31,7 +31,7 @@ User.init(
     },
     cpf: {
       type: DataTypes.STRING,
-      allowNull: true,
+      allowNull: false,
       unique: true,
     },
     password: {

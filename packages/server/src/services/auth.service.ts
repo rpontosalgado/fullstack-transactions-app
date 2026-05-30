@@ -10,7 +10,7 @@ function generateToken(user: User): string {
   } as jwt.SignOptions);
 }
 
-export async function register(name: string, email: string, password: string) {
+export async function register(name: string, email: string, cpf: string, password: string) {
   const existingUser = await User.findOne({ where: { email } });
   if (existingUser) {
     throw new AppError(409, 'Email already in use');
@@ -21,6 +21,7 @@ export async function register(name: string, email: string, password: string) {
   const user = await User.create({
     name,
     email,
+    cpf,
     password: hashedPassword,
     role: 'user',
   });
