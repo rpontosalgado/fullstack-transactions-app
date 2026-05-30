@@ -1,7 +1,7 @@
 import { fn, col } from 'sequelize';
 import { Transaction } from '../models/Transaction';
 
-export async function getBalance(userId: number): Promise<number> {
+export async function getBalance(userId: string): Promise<number> {
   const result = await Transaction.findOne({
     attributes: [[fn('SUM', col('points')), 'total']],
     where: { userId, status: 'Aprovado' },

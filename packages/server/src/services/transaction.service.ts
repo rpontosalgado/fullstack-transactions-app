@@ -4,7 +4,7 @@ import { Transaction } from '../models/Transaction';
 import { parseSpreadsheet } from '../utils/spreadsheet';
 import type { TransactionQueryInput } from '../validators/schemas';
 
-export async function listTransactions(filters: TransactionQueryInput, userId?: number) {
+export async function listTransactions(filters: TransactionQueryInput, userId?: string) {
   const page = filters.page ? Number(filters.page) : 1;
   const limit = filters.limit ? Number(filters.limit) : 20;
   const offset = (page - 1) * limit;
@@ -77,7 +77,7 @@ export async function uploadTransactions(fileBuffer: Buffer) {
 
   const validStatuses: Array<Transaction['status']> = ['Aprovado', 'Reprovado', 'Em avaliação'];
   const toCreate: Array<{
-    userId: number;
+    userId: string;
     cpf: string;
     description: string;
     transDate: string;

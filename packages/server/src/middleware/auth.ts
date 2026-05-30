@@ -19,7 +19,7 @@ export function authMiddleware(req: Request, _res: Response, next: NextFunction)
 
   try {
     const decoded = jwt.verify(parts[1], env.jwt.secret) as {
-      id: number;
+      id: string;
       email: string;
       role: 'admin' | 'user';
     };

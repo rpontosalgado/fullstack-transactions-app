@@ -1,6 +1,12 @@
+import crypto from 'crypto';
 import bcryptjs from 'bcryptjs';
 import { sequelize } from './config/database';
 import { User, Transaction } from './models';
+
+const adminId = crypto.randomUUID();
+const joaoId = crypto.randomUUID();
+const mariaId = crypto.randomUUID();
+const pedroId = crypto.randomUUID();
 
 async function seed() {
   try {
@@ -9,9 +15,10 @@ async function seed() {
 
     const hash = (password: string) => bcryptjs.hashSync(password, 10);
 
-    const [, joao, maria, pedro] = await User.bulkCreate(
+    await User.bulkCreate(
       [
         {
+          id: adminId,
           name: 'Admin',
           email: 'admin@nexdigital.com',
           cpf: '000.000.000-00',
@@ -19,6 +26,7 @@ async function seed() {
           role: 'admin' as const,
         },
         {
+          id: joaoId,
           name: 'João Silva',
           email: 'joao@email.com',
           cpf: '28227930000',
@@ -26,6 +34,7 @@ async function seed() {
           role: 'user' as const,
         },
         {
+          id: mariaId,
           name: 'Maria Souza',
           email: 'maria@email.com',
           cpf: '11122233344',
@@ -33,6 +42,7 @@ async function seed() {
           role: 'user' as const,
         },
         {
+          id: pedroId,
           name: 'Pedro Costa',
           email: 'pedro@email.com',
           cpf: '55566677788',
@@ -47,7 +57,7 @@ async function seed() {
 
     await Transaction.bulkCreate([
       {
-        userId: joao.id,
+        userId: joaoId,
         cpf: '282.279.300-00',
         description: 'Venda do produto X',
         transDate: '2022-10-10',
@@ -56,7 +66,7 @@ async function seed() {
         status: 'Aprovado' as const,
       },
       {
-        userId: joao.id,
+        userId: joaoId,
         cpf: '282.279.300-00',
         description: 'Venda do produto Y',
         transDate: '2022-10-10',
@@ -65,7 +75,7 @@ async function seed() {
         status: 'Reprovado' as const,
       },
       {
-        userId: maria.id,
+        userId: mariaId,
         cpf: '111.222.333-44',
         description: 'Venda do produto Z',
         transDate: '2022-11-15',
@@ -74,7 +84,7 @@ async function seed() {
         status: 'Em avaliação' as const,
       },
       {
-        userId: maria.id,
+        userId: mariaId,
         cpf: '111.222.333-44',
         description: 'Venda do produto W',
         transDate: '2022-12-01',
@@ -83,7 +93,7 @@ async function seed() {
         status: 'Aprovado' as const,
       },
       {
-        userId: pedro.id,
+        userId: pedroId,
         cpf: '555.666.777-88',
         description: 'Venda do produto V',
         transDate: '2023-01-20',

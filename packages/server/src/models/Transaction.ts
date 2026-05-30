@@ -1,13 +1,13 @@
-import { DataTypes, Model, type InferAttributes, type InferCreationAttributes } from 'sequelize';
+import { DataTypes, Model, type CreationOptional, type InferAttributes, type InferCreationAttributes } from 'sequelize';
 import { sequelize } from '../config/database';
 import { User } from './User';
 
 export class Transaction extends Model<
   InferAttributes<Transaction>,
-  InferCreationAttributes<Transaction, { omit: 'id' }>
+  InferCreationAttributes<Transaction>
 > {
-  declare id: number;
-  declare userId: number;
+  declare id: CreationOptional<string>;
+  declare userId: string;
   declare cpf: string;
   declare description: string;
   declare transDate: string;
@@ -19,12 +19,12 @@ export class Transaction extends Model<
 Transaction.init(
   {
     id: {
-      type: DataTypes.INTEGER,
-      autoIncrement: true,
+      type: DataTypes.UUID,
+      defaultValue: DataTypes.UUIDV4,
       primaryKey: true,
     },
     userId: {
-      type: DataTypes.INTEGER,
+      type: DataTypes.UUID,
       allowNull: false,
       field: 'user_id',
       references: {

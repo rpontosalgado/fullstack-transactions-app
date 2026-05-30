@@ -57,7 +57,7 @@ POST /api/auth/register
 **Response:** `201 Created`
 ```json
 {
-  "user": { "id": 1, "name": "John", "email": "john@email.com", "role": "user" },
+  "user": { "id": "550e8400-e29b-41d4-a716-446655440000", "name": "John", "email": "john@email.com", "role": "user" },
   "token": "eyJhbGci..."
 }
 ```
@@ -81,7 +81,7 @@ POST /api/auth/login
 **Response:** `200 OK`
 ```json
 {
-  "user": { "id": 1, "name": "John", "email": "john@email.com", "role": "user" },
+  "user": { "id": "550e8400-e29b-41d4-a716-446655440000", "name": "John", "email": "john@email.com", "role": "user" },
   "token": "eyJhbGci..."
 }
 ```
@@ -121,16 +121,16 @@ GET /api/transactions
 {
   "data": [
     {
-      "id": 1,
+      "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
       "cpf": "12345678901",
       "description": "Purchase at Store",
       "transDate": "2024-01-15",
       "points": 100,
       "value": 500.00,
       "status": "Aprovado",
-      "userId": 1,
+      "userId": "550e8400-e29b-41d4-a716-446655440000",
       "createdAt": "2024-01-15T10:00:00.000Z",
-      "user": { "id": 1, "name": "John", "email": "john@email.com" }
+      "user": { "id": "550e8400-e29b-41d4-a716-446655440000", "name": "John", "email": "john@email.com" }
     }
   ],
   "page": 1,

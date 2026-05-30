@@ -2,7 +2,7 @@ import { createContext, useContext, useState, type ReactNode } from 'react';
 import apiClient from '../api/client';
 
 interface User {
-  id: number;
+  id: string;
   email: string;
   role: 'admin' | 'user';
 }

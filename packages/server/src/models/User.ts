@@ -1,11 +1,11 @@
-import { DataTypes, Model, type InferAttributes, type InferCreationAttributes } from 'sequelize';
+import { DataTypes, Model, type CreationOptional, type InferAttributes, type InferCreationAttributes } from 'sequelize';
 import { sequelize } from '../config/database';
 
 export class User extends Model<
   InferAttributes<User>,
-  InferCreationAttributes<User, { omit: 'id' }>
+  InferCreationAttributes<User>
 > {
-  declare id: number;
+  declare id: CreationOptional<string>;
   declare name: string;
   declare email: string;
   declare cpf: string | null;
@@ -16,8 +16,8 @@ export class User extends Model<
 User.init(
   {
     id: {
-      type: DataTypes.INTEGER,
-      autoIncrement: true,
+      type: DataTypes.UUID,
+      defaultValue: DataTypes.UUIDV4,
       primaryKey: true,
     },
     name: {
