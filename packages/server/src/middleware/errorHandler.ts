@@ -10,7 +10,10 @@ export function errorHandler(err: Error, req: Request, res: Response, next: unkn
   }
 
   if (err instanceof ZodError) {
-    const message = err.errors.map((e) => e.message).join(', ');
+    const message = err.errors.map((e) => {
+      const field = e.path.join('.');
+      return field ? `${field}: ${e.message}` : e.message;
+    }).join(', ');
     res.status(400).json({ error: message });
     return;
   }
