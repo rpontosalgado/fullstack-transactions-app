@@ -11,7 +11,7 @@ interface AuthContextType {
   user: User | null;
   token: string | null;
   login: (email: string, password: string) => Promise<void>;
-  register: (name: string, email: string, password: string) => Promise<void>;
+  register: (name: string, email: string, cpf: string, password: string) => Promise<void>;
   logout: () => void;
 }
 
@@ -35,8 +35,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser({ id: payload.id, email: payload.email, role: payload.role });
   }
 
-  async function register(name: string, email: string, password: string) {
-    const { data } = await apiClient.post('/auth/register', { name, email, password });
+  async function register(name: string, email: string, cpf: string, password: string) {
+    const { data } = await apiClient.post('/auth/register', { name, email, cpf, password });
     setToken(data.token);
     const payload = JSON.parse(atob(data.token.split('.')[1]));
     setUser({ id: payload.id, email: payload.email, role: payload.role });

@@ -21,7 +21,7 @@ async function seed() {
           id: adminId,
           name: 'Admin',
           email: 'admin@nexdigital.com',
-          cpf: '000.000.000-00',
+          cpf: '00000000000',
           password: hash('admin123'),
           role: 'admin' as const,
         },
@@ -58,7 +58,7 @@ async function seed() {
     await Transaction.bulkCreate([
       {
         userId: joaoId,
-        cpf: '282.279.300-00',
+        cpf: '28227930000',
         description: 'Venda do produto X',
         transDate: '2022-10-10',
         points: 10000,
@@ -67,7 +67,7 @@ async function seed() {
       },
       {
         userId: joaoId,
-        cpf: '282.279.300-00',
+        cpf: '28227930000',
         description: 'Venda do produto Y',
         transDate: '2022-10-10',
         points: 10000,
@@ -76,7 +76,7 @@ async function seed() {
       },
       {
         userId: mariaId,
-        cpf: '111.222.333-44',
+        cpf: '11122233344',
         description: 'Venda do produto Z',
         transDate: '2022-11-15',
         points: 5000,
@@ -85,7 +85,7 @@ async function seed() {
       },
       {
         userId: mariaId,
-        cpf: '111.222.333-44',
+        cpf: '11122233344',
         description: 'Venda do produto W',
         transDate: '2022-12-01',
         points: 7500,
@@ -94,7 +94,7 @@ async function seed() {
       },
       {
         userId: pedroId,
-        cpf: '555.666.777-88',
+        cpf: '55566677788',
         description: 'Venda do produto V',
         transDate: '2023-01-20',
         points: 3000,

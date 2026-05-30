@@ -7,6 +7,7 @@ export default function Register() {
   const navigate = useNavigate();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [cpf, setCpf] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
 
@@ -14,7 +15,7 @@ export default function Register() {
     e.preventDefault();
     setError('');
     try {
-      await register(name, email, password);
+      await register(name, email, cpf.replace(/\D/g, ''), password);
       navigate('/extract');
     } catch {
       setError('Registration failed. Email may already be in use.');
@@ -41,6 +42,14 @@ export default function Register() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
+        />
+        <input
+          type="text"
+          placeholder="CPF (11 digits)"
+          value={cpf}
+          onChange={(e) => setCpf(e.target.value)}
+          required
+          maxLength={14}
         />
         <input
           type="password"
