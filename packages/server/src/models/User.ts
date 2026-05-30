@@ -1,14 +1,15 @@
 import { DataTypes, Model, type InferAttributes, type InferCreationAttributes } from 'sequelize';
 import { sequelize } from '../config/database';
 
-export class User extends Model<InferAttributes<User>, InferCreationAttributes<User>> {
+export class User extends Model<
+  InferAttributes<User>,
+  InferCreationAttributes<User, { omit: 'id' }>
+> {
   declare id: number;
   declare name: string;
   declare email: string;
   declare password: string;
   declare role: 'admin' | 'user';
-  declare readonly createdAt: Date;
-  declare readonly updatedAt: Date;
 }
 
 User.init(
@@ -36,8 +37,6 @@ User.init(
       allowNull: false,
       defaultValue: 'user',
     },
-    createdAt: DataTypes.DATE,
-    updatedAt: DataTypes.DATE,
   },
   {
     sequelize,

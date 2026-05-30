@@ -4,7 +4,7 @@ import { User } from './User';
 
 export class Transaction extends Model<
   InferAttributes<Transaction>,
-  InferCreationAttributes<Transaction>
+  InferCreationAttributes<Transaction, { omit: 'id' }>
 > {
   declare id: number;
   declare userId: number;
@@ -14,8 +14,6 @@ export class Transaction extends Model<
   declare points: number;
   declare value: number;
   declare status: 'Aprovado' | 'Reprovado' | 'Em avaliação';
-  declare readonly createdAt: Date;
-  declare readonly updatedAt: Date;
 }
 
 Transaction.init(
@@ -59,8 +57,6 @@ Transaction.init(
       type: DataTypes.ENUM('Aprovado', 'Reprovado', 'Em avaliação'),
       allowNull: false,
     },
-    createdAt: DataTypes.DATE,
-    updatedAt: DataTypes.DATE,
   },
   {
     sequelize,
