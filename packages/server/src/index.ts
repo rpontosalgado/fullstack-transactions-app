@@ -4,6 +4,7 @@ import { sequelize } from './config/database';
 import { env } from './config/env';
 import './models';
 import authRoutes from './routes/auth.routes';
+import transactionRoutes from './routes/transaction.routes';
 import { errorHandler } from './middleware/errorHandler';
 
 const app = express();
@@ -16,6 +17,7 @@ app.get('/api/health', (_req, res) => {
 });
 
 app.use('/api/auth', authRoutes);
+app.use('/api/transactions', transactionRoutes);
 
 app.use(errorHandler);
 

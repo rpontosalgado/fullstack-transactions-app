@@ -13,3 +13,17 @@ export const loginSchema = z.object({
 
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
+
+export const transactionQuerySchema = z.object({
+  cpf: z.string().optional(),
+  description: z.string().optional(),
+  dateFrom: z.string().optional(),
+  dateTo: z.string().optional(),
+  valueMin: z.string().optional(),
+  valueMax: z.string().optional(),
+  status: z.enum(['Aprovado', 'Reprovado', 'Em avaliação']).optional(),
+  page: z.string().optional(),
+  limit: z.string().optional(),
+});
+
+export type TransactionQueryInput = z.infer<typeof transactionQuerySchema>;
