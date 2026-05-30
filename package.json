@@ -9,7 +9,12 @@
     "build": "yarn workspace server build && yarn workspace web build",
     "lint": "eslint packages/*/src --ext .ts,.tsx",
     "format": "prettier --write \"packages/*/src/**/*.{ts,tsx,json,css}\"",
-    "prepare": "husky install"
+    "prepare": "husky"
+  },
+  "config": {
+    "commitizen": {
+      "path": "cz-conventional-changelog"
+    }
   },
   "devDependencies": {
     "@commitlint/cli": "^21.0.1",
