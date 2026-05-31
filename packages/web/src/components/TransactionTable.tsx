@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import apiClient from '../api/client';
+import { useAuth } from '../contexts/AuthContext';
 
 interface Transaction {
   id: number;
@@ -19,11 +20,19 @@ interface TransactionTableProps {
 }
 
 export default function TransactionTable({ filters, adminView }: TransactionTableProps) {
+  const { user } = useAuth();
   const [data, setData] = useState<Transaction[]>([]);
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    setData([]);
+    setPage(1);
+    setTotal(0);
+    setError('');
+  }, [user?.id]);
 
   const limit = 10;
 
@@ -46,7 +55,7 @@ export default function TransactionTable({ filters, adminView }: TransactionTabl
       }
     }
     fetchTransactions();
-  }, [filters, page, limit]);
+  }, [filters, page, limit, user?.id]);
 
   const totalPages = Math.ceil(total / limit);
 
