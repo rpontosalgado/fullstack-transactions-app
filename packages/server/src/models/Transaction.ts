@@ -43,7 +43,7 @@ Transaction.init(
     transactionDate: {
       type: DataTypes.DATEONLY,
       allowNull: false,
-      field: 'transaction_date',
+      field: 'trans_date',
     },
     points: {
       type: DataTypes.INTEGER,
