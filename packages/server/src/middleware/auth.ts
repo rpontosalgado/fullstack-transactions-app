@@ -31,7 +31,11 @@ export function authMiddleware(req: Request, _res: Response, next: NextFunction)
     };
 
     next();
-  } catch {
-    next(new AppError(401, 'Invalid token'));
+  } catch (err) {
+    if (err instanceof jwt.TokenExpiredError) {
+      next(err);
+    } else {
+      next(new AppError(401, 'Invalid token'));
+    }
   }
 }

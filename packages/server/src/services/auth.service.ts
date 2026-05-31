@@ -21,6 +21,11 @@ export async function register(name: string, email: string, cpf: string, passwor
     throw new AppError(409, 'Email already in use');
   }
 
+  const existingCPF = await User.findOne({ where: { cpf } });
+  if (existingCPF) {
+    throw new AppError(409, 'CPF already in use');
+  }
+
   const hashedPassword = await bcryptjs.hash(password, 10);
 
   const user = await User.create({

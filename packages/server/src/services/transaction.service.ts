@@ -1,12 +1,14 @@
 import { Op } from 'sequelize';
+import { sequelize } from '../config/database';
 import { User } from '../models/User';
 import { Transaction } from '../models/Transaction';
+import { AppError } from '../utils/AppError';
 import { parseSpreadsheet } from '../utils/spreadsheet';
 import type { TransactionQueryInput } from '../validators/schemas';
 
 export async function listTransactions(filters: TransactionQueryInput, userId?: string) {
-  const page = filters.page ? Number(filters.page) : 1;
-  const limit = filters.limit ? Number(filters.limit) : 20;
+  const page = filters.page ?? 1;
+  const limit = Math.min(filters.limit ?? 20, 100);
   const offset = (page - 1) * limit;
 
   const where: Record<string, unknown> = {};
@@ -38,13 +40,13 @@ export async function listTransactions(filters: TransactionQueryInput, userId?: 
     where['transactionDate'] = dateFilter;
   }
 
-  if (filters.valueMin || filters.valueMax) {
+  if (filters.valueMin !== undefined || filters.valueMax !== undefined) {
     const valueFilter: Record<string, number> = {};
-    if (filters.valueMin) {
-      valueFilter['$gte'] = Number(filters.valueMin);
+    if (filters.valueMin !== undefined) {
+      valueFilter['$gte'] = filters.valueMin;
     }
-    if (filters.valueMax) {
-      valueFilter['$lte'] = Number(filters.valueMax);
+    if (filters.valueMax !== undefined) {
+      valueFilter['$lte'] = filters.valueMax;
     }
     where['value'] = valueFilter;
   }
@@ -61,7 +63,12 @@ export async function listTransactions(filters: TransactionQueryInput, userId?: 
 }
 
 export async function uploadTransactions(fileBuffer: Buffer) {
-  const rows = parseSpreadsheet(fileBuffer);
+  let rows;
+  try {
+    rows = parseSpreadsheet(fileBuffer);
+  } catch {
+    throw new AppError(400, 'Invalid spreadsheet format');
+  }
 
   if (rows.length === 0) {
     return { imported: 0, skipped: 0, errors: ['Could not parse any rows from file'] };
@@ -123,7 +130,11 @@ export async function uploadTransactions(fileBuffer: Buffer) {
     });
   }
 
-  await Transaction.bulkCreate(toCreate);
+  if (toCreate.length > 0) {
+    await sequelize.transaction(async (t) => {
+      await Transaction.bulkCreate(toCreate, { transaction: t });
+    });
+  }
 
   return {
     imported: toCreate.length,

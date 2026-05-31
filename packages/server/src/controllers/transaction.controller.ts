@@ -3,6 +3,8 @@ import multer from 'multer';
 import { transactionQuerySchema } from '../validators/schemas';
 import * as transactionService from '../services/transaction.service';
 
+import { AppError } from '../utils/AppError';
+
 export async function list(req: Request, res: Response, next: NextFunction) {
   try {
     const filters = transactionQuerySchema.parse(req.query);
@@ -16,6 +18,7 @@ export async function list(req: Request, res: Response, next: NextFunction) {
 
 const upload = multer({
   storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024 },
   fileFilter: (_req, file, cb) => {
     const allowed = [
       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
@@ -32,7 +35,10 @@ const upload = multer({
 
 export async function uploadFile(req: Request, res: Response, next: NextFunction) {
   try {
-    const result = await transactionService.uploadTransactions(req.file!.buffer);
+    if (!req.file) {
+      throw new AppError(400, 'No file uploaded');
+    }
+    const result = await transactionService.uploadTransactions(req.file.buffer);
     res.status(201).json(result);
   } catch (error) {
     next(error);

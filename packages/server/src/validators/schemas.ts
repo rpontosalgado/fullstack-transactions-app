@@ -21,13 +21,13 @@ export type LoginInput = z.infer<typeof loginSchema>;
 export const transactionQuerySchema = z.object({
   cpf: z.string().optional(),
   description: z.string().optional(),
-  dateFrom: z.string().optional(),
-  dateTo: z.string().optional(),
-  valueMin: z.string().optional(),
-  valueMax: z.string().optional(),
+  dateFrom: z.string().datetime({ offset: true, message: 'Invalid date format' }).optional().or(z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Invalid date format').optional()),
+  dateTo: z.string().datetime({ offset: true, message: 'Invalid date format' }).optional().or(z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Invalid date format').optional()),
+  valueMin: z.coerce.number().min(0, 'Minimum value must be non-negative').optional(),
+  valueMax: z.coerce.number().min(0, 'Maximum value must be non-negative').optional(),
   status: z.enum(['Aprovado', 'Reprovado', 'Em avaliação']).optional(),
-  page: z.string().optional(),
-  limit: z.string().optional(),
+  page: z.coerce.number().int('Page must be an integer').min(1, 'Page must be at least 1').max(10000, 'Page too large').optional().default(1),
+  limit: z.coerce.number().int('Limit must be an integer').min(1, 'Limit must be at least 1').max(100, 'Limit must be at most 100').optional().default(20),
 });
 
 export type TransactionQueryInput = z.infer<typeof transactionQuerySchema>;
