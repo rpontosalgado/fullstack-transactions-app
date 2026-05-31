@@ -3,7 +3,7 @@ import xlsx from 'xlsx';
 interface SpreadsheetRow {
   cpf: string;
   description: string;
-  transDate: string;
+  transactionDate: string;
   points: number;
   value: number;
   status: string;
@@ -37,12 +37,12 @@ export function parseSpreadsheet(buffer: Buffer): SpreadsheetRow[] {
   const rows = data.slice(1).map((row) => {
     const cpf = normalizeCPF(String(row[0] ?? ''));
     const description = String(row[1] ?? '').trim();
-    const transDate = formatDate(row[2]);
+    const transactionDate = formatDate(row[2]);
     const points = Number(row[3]) || 0;
     const value = Number(row[4]) || 0;
     const status = String(row[5] ?? '').trim();
 
-    return { cpf, description, transDate, points, value, status };
+    return { cpf, description, transactionDate, points, value, status };
   });
 
   return rows;

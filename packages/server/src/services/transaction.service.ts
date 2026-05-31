@@ -35,7 +35,7 @@ export async function listTransactions(filters: TransactionQueryInput, userId?: 
     if (filters.dateTo) {
       dateFilter['$lte'] = filters.dateTo;
     }
-    where['transDate'] = dateFilter;
+    where['transactionDate'] = dateFilter;
   }
 
   if (filters.valueMin || filters.valueMax) {
@@ -52,7 +52,7 @@ export async function listTransactions(filters: TransactionQueryInput, userId?: 
   const { rows, count } = await Transaction.findAndCountAll({
     where,
     include: [{ model: User, attributes: ['id', 'name', 'email'] }],
-    order: [['transDate', 'DESC']],
+    order: [['transactionDate', 'DESC']],
     limit,
     offset,
   });
@@ -80,7 +80,7 @@ export async function uploadTransactions(fileBuffer: Buffer) {
     userId: string;
     cpf: string;
     description: string;
-    transDate: string;
+    transactionDate: string;
     points: number;
     value: number;
     status: Transaction['status'];
@@ -106,7 +106,7 @@ export async function uploadTransactions(fileBuffer: Buffer) {
       continue;
     }
 
-    if (!row.description || !row.transDate) {
+    if (!row.description || !row.transactionDate) {
       skipped++;
       errors.push(`Row ${rowNum}: Missing required fields`);
       continue;
@@ -116,7 +116,7 @@ export async function uploadTransactions(fileBuffer: Buffer) {
       userId: user.id,
       cpf: row.cpf,
       description: row.description,
-      transDate: row.transDate,
+      transactionDate: row.transactionDate,
       points: row.points,
       value: row.value,
       status,

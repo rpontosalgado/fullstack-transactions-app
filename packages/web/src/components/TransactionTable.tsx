@@ -6,7 +6,7 @@ interface Transaction {
   userId: number;
   cpf: string;
   description: string;
-  transDate: string;
+  transactionDate: string;
   points: number;
   value: number;
   status: string;
@@ -73,7 +73,7 @@ export default function TransactionTable({ filters, adminView }: TransactionTabl
               {adminView && <td>{tx.User?.name ?? tx.User?.email ?? '-'}</td>}
               <td>{tx.cpf}</td>
               <td>{tx.description}</td>
-              <td>{tx.transDate}</td>
+              <td>{tx.transactionDate}</td>
               <td>{tx.points.toLocaleString()}</td>
               <td>{Number(tx.value).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
               <td>{tx.status}</td>

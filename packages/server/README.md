@@ -125,7 +125,7 @@ GET /api/transactions
       "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
       "cpf": "12345678901",
       "description": "Purchase at Store",
-      "transDate": "2024-01-15",
+      "transactionDate": "2024-01-15",
       "points": 100,
       "value": 500.00,
       "status": "Aprovado",

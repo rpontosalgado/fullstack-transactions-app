@@ -10,7 +10,7 @@ export class Transaction extends Model<
   declare userId: string;
   declare cpf: string;
   declare description: string;
-  declare transDate: string;
+  declare transactionDate: string;
   declare points: number;
   declare value: number;
   declare status: 'Aprovado' | 'Reprovado' | 'Em avaliação';
@@ -40,10 +40,10 @@ Transaction.init(
       type: DataTypes.STRING,
       allowNull: false,
     },
-    transDate: {
+    transactionDate: {
       type: DataTypes.DATEONLY,
       allowNull: false,
-      field: 'trans_date',
+      field: 'transaction_date',
     },
     points: {
       type: DataTypes.INTEGER,
