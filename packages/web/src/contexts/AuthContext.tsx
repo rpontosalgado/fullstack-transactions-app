@@ -1,5 +1,5 @@
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import apiClient from '../api/client';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import apiClient, { setAuthToken } from '../api/client';
 
 interface User {
   id: string;
@@ -35,48 +35,39 @@ function clearStoredAuth() {
   localStorage.removeItem(STORAGE_KEY);
 }
 
+const stored = getStoredAuth();
+if (stored?.token) {
+  setAuthToken(stored.token);
+}
+
 const AuthContext = createContext<AuthContextType | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const stored = getStoredAuth();
   const [user, setUser] = useState<User | null>(stored?.user ?? null);
   const [token, setToken] = useState<string | null>(stored?.token ?? null);
-  const tokenRef = useRef(token);
 
-  const logout = useRef(() => {
+  function handleLogout() {
     clearStoredAuth();
-    tokenRef.current = null;
+    setAuthToken(null);
     setToken(null);
     setUser(null);
-  });
+  }
 
   useEffect(() => {
-    const requestId = apiClient.interceptors.request.use((config) => {
-      if (tokenRef.current) {
-        config.headers.Authorization = `Bearer ${tokenRef.current}`;
-      }
-      return config;
-    });
-
-    const responseId = apiClient.interceptors.response.use(
-      (response) => response,
-      (error) => {
-        if (error.response?.status === 401 && tokenRef.current) {
-          logout.current();
-        }
-        return Promise.reject(error);
-      },
-    );
-
-    return () => {
-      apiClient.interceptors.request.eject(requestId);
-      apiClient.interceptors.response.eject(responseId);
-    };
+    function onAuth401() {
+      handleLogout();
+    }
+    window.addEventListener('auth:401', onAuth401);
+    return () => window.removeEventListener('auth:401', onAuth401);
   }, []);
+
+  useEffect(() => {
+    setAuthToken(token);
+  }, [token]);
 
   async function login(email: string, password: string) {
     const { data } = await apiClient.post('/auth/login', { email, password });
-    tokenRef.current = data.token;
+    setAuthToken(data.token);
     setToken(data.token);
     setUser(data.user);
     setStoredAuth(data.token, data.user);
@@ -84,14 +75,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   async function register(name: string, email: string, cpf: string, password: string) {
     const { data } = await apiClient.post('/auth/register', { name, email, cpf, password });
-    tokenRef.current = data.token;
+    setAuthToken(data.token);
     setToken(data.token);
     setUser(data.user);
     setStoredAuth(data.token, data.user);
-  }
-
-  function handleLogout() {
-    logout.current();
   }
 
   return (
