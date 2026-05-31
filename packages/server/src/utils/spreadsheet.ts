@@ -33,8 +33,14 @@ function formatDate(value: unknown): string {
   return str;
 }
 
+function isXlsx(buffer: Buffer): boolean {
+  return buffer[0] === 0x50 && buffer[1] === 0x4B && buffer[2] === 0x03 && buffer[3] === 0x04;
+}
+
 export function parseSpreadsheet(buffer: Buffer): SpreadsheetRow[] {
-  const workbook = xlsx.read(buffer, { type: 'buffer' });
+  const workbook = isXlsx(buffer)
+    ? xlsx.read(buffer, { type: 'buffer' })
+    : xlsx.read(buffer.toString('utf-8'), { type: 'string' });
   const sheetName = workbook.SheetNames[0];
   const sheet = workbook.Sheets[sheetName];
   const data: unknown[][] = xlsx.utils.sheet_to_json(sheet, { header: 1 });
