@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import apiClient from '../api/client';
 
 interface User {
@@ -20,13 +20,18 @@ const AuthContext = createContext<AuthContextType | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(null);
+  const tokenRef = useRef(token);
+  tokenRef.current = token;
 
-  apiClient.interceptors.request.use((config) => {
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-    return config;
-  });
+  useEffect(() => {
+    const id = apiClient.interceptors.request.use((config) => {
+      if (tokenRef.current) {
+        config.headers.Authorization = `Bearer ${tokenRef.current}`;
+      }
+      return config;
+    });
+    return () => apiClient.interceptors.request.eject(id);
+  }, []);
 
   async function login(email: string, password: string) {
     const { data } = await apiClient.post('/auth/login', { email, password });
