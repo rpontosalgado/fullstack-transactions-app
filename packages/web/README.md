@@ -1,6 +1,6 @@
 # Web — React Frontend
 
-Single-page application built with React 19, Vite, React Router, styled-components, and Axios. Brazilian Portuguese (pt-BR) localization.
+Single-page application built with React 19, Vite, React Router, styled-components, and Axios.
 
 ## Setup
 
@@ -31,20 +31,20 @@ yarn workspace web test
 
 **2 tests** covering:
 
-| Suite | Tests | Coverage |
-|-------|-------|----------|
-| `TransactionTable.test.tsx` | 1 | Refresh key triggers data reload |
-| `AuthContext.test.tsx` | 1 | Logout clears token and user state |
+| Suite                       | Tests | Coverage                           |
+| --------------------------- | ----- | ---------------------------------- |
+| `TransactionTable.test.tsx` | 1     | Refresh key triggers data reload   |
+| `AuthContext.test.tsx`      | 1     | Logout clears token and user state |
 
 A **pre-push Husky hook** runs all tests (server + web) before allowing a push.
 
 ## Routes
 
-| Path         | Access | Component   | Description                                      |
-| ------------ | ------ | ----------- | ------------------------------------------------- |
-| `/`          | Public | Home        | Renders Login if unauthenticated; role-based view if authenticated |
-| `/login`     | Public | Login       | Email/password login form                         |
-| `/register`  | Public | Register    | Name/email/CPF/password registration              |
+| Path        | Access | Component | Description                                                        |
+| ----------- | ------ | --------- | ------------------------------------------------------------------ |
+| `/`         | Public | Home      | Renders Login if unauthenticated; role-based view if authenticated |
+| `/login`    | Public | Login     | Email/password login form                                          |
+| `/register` | Public | Register  | Name/email/CPF/password registration                               |
 
 - **Unauthenticated:** `/` renders the Login form
 - **Authenticated user:** `/` renders UserView (own transactions + wallet modal)
@@ -111,7 +111,6 @@ src/
 ## Key Features
 
 - **styled-components** with co-located `.styles.ts` files (detachable pattern)
-- **Brazilian Portuguese** UI strings hardcoded (no i18n framework)
 - **refreshKey pattern** for manual/auto table refresh (RefreshCw buttons, auto-refresh on modal close)
 - **JWT auth** persisted to localStorage with automatic 401 logout via Axios interceptor
 - **Modal system** with ESC key and click-outside dismissal
