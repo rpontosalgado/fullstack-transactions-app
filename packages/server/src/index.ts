@@ -5,6 +5,7 @@ import { env } from './config/env';
 import './models';
 import authRoutes from './routes/auth.routes';
 import transactionRoutes from './routes/transaction.routes';
+import walletRoutes from './routes/wallet.routes';
 import { errorHandler } from './middleware/errorHandler';
 
 const app = express();
@@ -18,6 +19,7 @@ app.get('/api/health', (_req, res) => {
 
 app.use('/api/auth', authRoutes);
 app.use('/api/transactions', transactionRoutes);
+app.use('/api/wallet', walletRoutes);
 
 app.use(errorHandler);
 
