@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useState } from 'react';
 import styled from 'styled-components';
 
 const Label = styled.label`
@@ -33,13 +33,19 @@ interface FileInputProps {
 }
 
 export default function FileInput({ onChange, accept = '.xlsx,.csv' }: FileInputProps) {
-  const ref = useRef<HTMLInputElement>(null);
+  const [fileName, setFileName] = useState('');
+
+  function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0] ?? null;
+    setFileName(file?.name ?? '');
+    onChange(file);
+  }
 
   return (
     <Label>
       <span>Selecionar arquivo</span>
-      <FileName>{ref.current?.files?.[0]?.name ?? ''}</FileName>
-      <HiddenInput ref={ref} type="file" accept={accept} onChange={(e) => onChange(e.target.files?.[0] ?? null)} />
+      <FileName>{fileName}</FileName>
+      <HiddenInput type="file" accept={accept} onChange={handleChange} />
     </Label>
   );
 }

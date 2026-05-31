@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Upload, RefreshCw } from 'lucide-react';
-import FilterBar from '../components/FilterBar';
+import FilterBar, { type Filters } from '../components/FilterBar';
 import TransactionTable from '../components/TransactionTable';
 import IconButton from '../components/IconButton';
 import Modal from '../components/Modal';
@@ -19,7 +19,7 @@ interface AdminViewProps {
 }
 
 export default function AdminView({ onLogout }: AdminViewProps) {
-  const [filters, setFilters] = useState<Record<string, string | undefined>>({});
+  const [filters, setFilters] = useState<Filters>({});
   const [uploadOpen, setUploadOpen] = useState(false);
   const [resultOpen, setResultOpen] = useState(false);
   const [uploadResult, setUploadResult] = useState<UploadResultData | null>(null);

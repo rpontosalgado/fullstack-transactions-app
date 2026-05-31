@@ -16,7 +16,11 @@ import apiClient from '../api/client';
 const mockedGet = vi.mocked(apiClient.get);
 
 function renderWithProviders(ui: React.ReactElement) {
-  return render(<ThemeProvider theme={theme}><AuthProvider>{ui}</AuthProvider></ThemeProvider>);
+  return render(
+    <ThemeProvider theme={theme}>
+      <AuthProvider>{ui}</AuthProvider>
+    </ThemeProvider>,
+  );
 }
 
 describe('TransactionTable', () => {
@@ -27,11 +31,10 @@ describe('TransactionTable', () => {
 
   it('re-fetches data when refreshKey changes', async () => {
     mockedGet.mockResolvedValue({
- data: { data: [], total: 0 } } as any);
+      data: { data: [], total: 0 },
+    } as Awaited<ReturnType<typeof apiClient.get>>);
 
-    const { rerender } = renderWithProviders(
-      <TransactionTable filters={{}} refreshKey={0} />,
-    );
+    const { rerender } = renderWithProviders(<TransactionTable filters={{}} refreshKey={0} />);
 
     await waitFor(() => {
       expect(mockedGet).toHaveBeenCalledTimes(1);

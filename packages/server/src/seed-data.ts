@@ -1,7 +1,6 @@
-import crypto from 'crypto';
 import bcryptjs from 'bcryptjs';
-import { sequelize } from './config/database';
-import { User, Transaction } from './models';
+import crypto from 'crypto';
+import { Transaction, User } from './models';
 
 const adminId = crypto.randomUUID();
 const joaoId = crypto.randomUUID();

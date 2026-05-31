@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Wallet, RefreshCw } from 'lucide-react';
-import FilterBar from '../components/FilterBar';
+import FilterBar, { type Filters } from '../components/FilterBar';
 import TransactionTable from '../components/TransactionTable';
 import IconButton from '../components/IconButton';
 import Modal from '../components/Modal';
@@ -12,7 +12,7 @@ interface UserViewProps {
 }
 
 export default function UserView({ onLogout }: UserViewProps) {
-  const [filters, setFilters] = useState<Record<string, string | undefined>>({});
+  const [filters, setFilters] = useState<Filters>({});
   const [walletOpen, setWalletOpen] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
 

@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import apiClient from '../api/client';
+import type { Filters } from './FilterBar';
 import { useAuth } from '../contexts/AuthContext';
 import TableHeader from './TableHeader';
 import TableRow from './TableRow';
@@ -22,7 +23,7 @@ interface Transaction {
 }
 
 interface TransactionTableProps {
-  filters: Record<string, string | undefined>;
+  filters: Filters;
   adminView?: boolean;
   refreshKey?: number;
 }
@@ -34,17 +35,23 @@ export default function TransactionTable({ filters, adminView, refreshKey }: Tra
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-
-  useEffect(() => {
-    setData([]);
-    setPage(1);
-    setTotal(0);
-    setError('');
-  }, [user?.id]);
+  const prevUserId = useRef(user?.id);
 
   const limit = 10;
 
   useEffect(() => {
+    if (user?.id !== prevUserId.current) {
+      setPage(1);
+      setData([]);
+      setTotal(0);
+      setError('');
+      prevUserId.current = user?.id;
+    }
+  }, [user?.id]);
+
+  useEffect(() => {
+    let cancelled = false;
+
     async function fetchTransactions() {
       setLoading(true);
       setError('');
@@ -54,15 +61,22 @@ export default function TransactionTable({ filters, adminView, refreshKey }: Tra
           if (value) params[key] = value;
         }
         const { data: result } = await apiClient.get('/transactions', { params });
-        setData(result.data);
-        setTotal(result.total);
+        if (!cancelled) {
+          setData(result.data);
+          setTotal(result.total);
+        }
       } catch {
-        setError('Erro ao carregar transações');
+        if (!cancelled) {
+          setError('Erro ao carregar transações');
+        }
       } finally {
-        setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
     }
     fetchTransactions();
+    return () => { cancelled = true; };
   }, [filters, page, limit, user?.id, refreshKey]);
 
   const totalPages = Math.ceil(total / limit);

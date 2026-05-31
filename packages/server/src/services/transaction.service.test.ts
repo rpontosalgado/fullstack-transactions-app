@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { describe, it, expect, vi } from 'vitest';
 import { Transaction } from '../models/Transaction';
 
@@ -17,7 +18,7 @@ const mockedFindAndCountAll = vi.mocked(Transaction.findAndCountAll);
 
 describe('transaction.service.listTransactions', () => {
   it('caps limit to 100 when a higher value is provided', async () => {
-    mockedFindAndCountAll.mockResolvedValueOnce({ rows: [], count: 0 });
+    mockedFindAndCountAll.mockResolvedValueOnce({ rows: [], count: 0 } as any);
 
     await listTransactions({ page: 1, limit: 9999 });
 

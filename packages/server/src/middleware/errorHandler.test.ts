@@ -1,7 +1,8 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { describe, it, expect, vi } from 'vitest';
 import { ZodError, ZodIssue } from 'zod';
 import { MulterError } from 'multer';
-import { UniqueConstraintError, ValidationError, ValidationErrorItem, ForeignKeyConstraintError } from 'sequelize';
+import { UniqueConstraintError, ValidationError, ForeignKeyConstraintError } from 'sequelize';
 import jwt from 'jsonwebtoken';
 import { errorHandler } from './errorHandler';
 import { AppError } from '../utils/AppError';
@@ -70,7 +71,7 @@ describe('errorHandler', () => {
     const err = new UniqueConstraintError({
       message: 'email must be unique',
       errors: [{ path: 'email', message: 'email must be unique', type: 'unique violation', value: '' }] as any[],
-      fields: ['email'],
+      fields: { email: 'test@test.com' },
       parent: new Error('dup') as any,
     });
     errorHandler(err, {} as any, res as any, vi.fn());
@@ -81,7 +82,7 @@ describe('errorHandler', () => {
   it('handles ValidationError as 400', () => {
     const res = mockRes();
     const err = new ValidationError('Validation error', [
-      new ValidationErrorItem('name cannot be null', 'notNull Violation', 'name', null),
+      { message: 'name cannot be null', type: 'notNull Violation', path: 'name', value: null } as any,
     ]);
     errorHandler(err, {} as any, res as any, vi.fn());
     expect(res.status).toHaveBeenCalledWith(400);
@@ -94,7 +95,7 @@ describe('errorHandler', () => {
     const res = mockRes();
     const err = new ForeignKeyConstraintError({
       message: 'FK constraint',
-      fields: ['userId'],
+      fields: { userId: '123' },
       table: 'Transactions',
       parent: new Error('fk') as any,
       index: 'transactions_user_id_fkey' as any,

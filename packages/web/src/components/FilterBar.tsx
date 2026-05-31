@@ -5,7 +5,7 @@ import FilterButton from './FilterButton';
 import ClearButton from './ClearButton';
 import { Form, ButtonGroup } from './FilterBar.styles';
 
-interface Filters {
+export interface Filters {
   cpf?: string;
   description?: string;
   status?: string;
