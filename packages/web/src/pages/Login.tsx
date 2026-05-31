@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { Container, Card, Title, Form, Input, SubmitButton, ErrorMessage, LinkText } from './Login.styles';
 
 export default function Login() {
   const { login } = useAuth();
@@ -14,39 +15,26 @@ export default function Login() {
     setError('');
     try {
       await login(email, password);
-      navigate('/extract');
+      navigate('/');
     } catch {
-      setError('Invalid email or password');
+      setError('E-mail ou senha inválidos');
     }
   }
 
   return (
-    <div style={{ maxWidth: 400, margin: '2rem auto' }}>
-      <h1>Login</h1>
-      <form
-        onSubmit={handleSubmit}
-        style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}
-      >
-        <input
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
-        <input
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
-        <button type="submit">Login</button>
-      </form>
-      {error && <p style={{ color: 'red' }}>{error}</p>}
-      <p>
-        Don&apos;t have an account? <Link to="/register">Register</Link>
-      </p>
-    </div>
+    <Container>
+      <Card>
+        <Title>Entrar</Title>
+        <Form onSubmit={handleSubmit}>
+          <Input type="email" placeholder="E-mail" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <Input type="password" placeholder="Senha" value={password} onChange={(e) => setPassword(e.target.value)} required />
+          <SubmitButton type="submit">Entrar</SubmitButton>
+        </Form>
+        {error && <ErrorMessage>{error}</ErrorMessage>}
+        <LinkText>
+          Não tem conta? <Link to="/register">Cadastrar</Link>
+        </LinkText>
+      </Card>
+    </Container>
   );
 }

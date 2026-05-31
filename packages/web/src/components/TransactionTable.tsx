@@ -1,6 +1,13 @@
 import { useEffect, useState } from 'react';
 import apiClient from '../api/client';
 import { useAuth } from '../contexts/AuthContext';
+import TableHeader from './TableHeader';
+import TableRow from './TableRow';
+import PaginationBar from './PaginationBar';
+import LoadingState from './LoadingState';
+import ErrorState from './ErrorState';
+import EmptyState from './EmptyState';
+import { Card, Table } from './TransactionTable.styles';
 
 interface Transaction {
   id: number;
@@ -49,7 +56,7 @@ export default function TransactionTable({ filters, adminView }: TransactionTabl
         setData(result.data);
         setTotal(result.total);
       } catch {
-        setError('Failed to load transactions');
+        setError('Erro ao carregar transações');
       } finally {
         setLoading(false);
       }
@@ -59,48 +66,32 @@ export default function TransactionTable({ filters, adminView }: TransactionTabl
 
   const totalPages = Math.ceil(total / limit);
 
-  if (loading) return <p>Loading...</p>;
-  if (error) return <p style={{ color: 'red' }}>{error}</p>;
+  if (loading) return <LoadingState />;
+  if (error) return <ErrorState message={error} />;
 
   return (
-    <div>
-      <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-        <thead>
-          <tr style={{ textAlign: 'left', borderBottom: '2px solid #ddd' }}>
-            {adminView && <th>User</th>}
-            <th>CPF</th>
-            <th>Description</th>
-            <th>Date</th>
-            <th>Points</th>
-            <th>Value</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          {data.map((tx) => (
-            <tr key={tx.id} style={{ borderBottom: '1px solid #eee' }}>
-              {adminView && <td>{tx.User?.name ?? tx.User?.email ?? '-'}</td>}
-              <td>{tx.cpf}</td>
-              <td>{tx.description}</td>
-              <td>{tx.transactionDate}</td>
-              <td>{tx.points.toLocaleString()}</td>
-              <td>{Number(tx.value).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td>
-              <td>{tx.status}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <div style={{ marginTop: '1rem', display: 'flex', gap: '1rem', alignItems: 'center' }}>
-        <button disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
-          Previous
-        </button>
-        <span>
-          Page {page} of {totalPages} ({total} total)
-        </span>
-        <button disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)}>
-          Next
-        </button>
-      </div>
-    </div>
+    <Card>
+      {data.length === 0 ? (
+        <EmptyState />
+      ) : (
+        <>
+          <Table>
+            <TableHeader adminView={adminView} />
+            <tbody>
+              {data.map((tx, i) => (
+                <TableRow key={tx.id} tx={tx} even={i % 2 === 0} adminView={adminView} />
+              ))}
+            </tbody>
+          </Table>
+          <PaginationBar
+            page={page}
+            totalPages={totalPages}
+            total={total}
+            onPrev={() => setPage((p) => p - 1)}
+            onNext={() => setPage((p) => p + 1)}
+          />
+        </>
+      )}
+    </Card>
   );
 }

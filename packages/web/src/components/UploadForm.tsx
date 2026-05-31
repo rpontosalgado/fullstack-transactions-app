@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import apiClient from '../api/client';
+import FileInput from './FileInput';
+import { Container, Title, Form, SubmitButton, ErrorMessage, ResultBox, ErrorItem } from './UploadForm.styles';
 
 export default function UploadForm() {
   const [file, setFile] = useState<File | null>(null);
@@ -14,7 +16,7 @@ export default function UploadForm() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!file) {
-      setError('Please select a file');
+      setError('Selecione um arquivo');
       return;
     }
     setLoading(true);
@@ -26,48 +28,35 @@ export default function UploadForm() {
       const { data } = await apiClient.post('/transactions/upload', formData);
       setResult(data);
     } catch {
-      setError('Upload failed');
+      setError('Falha no upload');
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <div>
-      <h1>Upload Transactions</h1>
-      <form onSubmit={handleSubmit}>
-        <input
-          type="file"
-          accept=".xlsx,.csv"
-          onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-        />
-        <button type="submit" disabled={loading}>
-          {loading ? 'Uploading...' : 'Upload'}
-        </button>
-      </form>
-      {error && <p style={{ color: 'red' }}>{error}</p>}
+    <Container>
+      <Title>Importar transações</Title>
+      <Form onSubmit={handleSubmit}>
+        <FileInput onChange={setFile} />
+        <SubmitButton type="submit" disabled={loading}>
+          {loading ? 'Importando...' : 'Importar'}
+        </SubmitButton>
+      </Form>
+      {error && <ErrorMessage>{error}</ErrorMessage>}
       {result && (
-        <div
-          style={{
-            marginTop: '1rem',
-            padding: '1rem',
-            background: '#f0f0f0',
-            borderRadius: '4px',
-          }}
-        >
-          <p>Imported: {result.imported}</p>
-          <p>Skipped: {result.skipped}</p>
+        <ResultBox>
+          <p>Importados: {result.imported}</p>
+          <p>Ignorados: {result.skipped}</p>
           {result.errors.length > 0 && (
             <ul>
               {result.errors.map((err, i) => (
-                <li key={i} style={{ color: '#856404' }}>
-                  {err}
-                </li>
+                <ErrorItem key={i}>{err}</ErrorItem>
               ))}
             </ul>
           )}
-        </div>
+        </ResultBox>
       )}
-    </div>
+    </Container>
   );
 }

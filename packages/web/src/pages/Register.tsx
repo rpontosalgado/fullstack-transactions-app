@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { Container, Card, Title, Form, Input, SubmitButton, ErrorMessage, LinkText } from './Register.styles';
 
 export default function Register() {
   const { register } = useAuth();
@@ -16,55 +17,28 @@ export default function Register() {
     setError('');
     try {
       await register(name, email, cpf.replace(/\D/g, ''), password);
-      navigate('/extract');
+      navigate('/');
     } catch {
-      setError('Registration failed. Email may already be in use.');
+      setError('Falha no cadastro. O e-mail pode já estar em uso.');
     }
   }
 
   return (
-    <div style={{ maxWidth: 400, margin: '2rem auto' }}>
-      <h1>Register</h1>
-      <form
-        onSubmit={handleSubmit}
-        style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}
-      >
-        <input
-          type="text"
-          placeholder="Name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          required
-        />
-        <input
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
-        <input
-          type="text"
-          placeholder="CPF (11 digits)"
-          value={cpf}
-          onChange={(e) => setCpf(e.target.value)}
-          required
-          maxLength={14}
-        />
-        <input
-          type="password"
-          placeholder="Password (min 6 characters)"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-          minLength={6}
-        />
-        <button type="submit">Register</button>
-      </form>
-      {error && <p style={{ color: 'red' }}>{error}</p>}
-      <p>
-        Already have an account? <Link to="/login">Login</Link>
-      </p>
-    </div>
+    <Container>
+      <Card>
+        <Title>Cadastrar</Title>
+        <Form onSubmit={handleSubmit}>
+          <Input type="text" placeholder="Nome" value={name} onChange={(e) => setName(e.target.value)} required />
+          <Input type="email" placeholder="E-mail" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <Input type="text" placeholder="CPF (11 dígitos)" value={cpf} onChange={(e) => setCpf(e.target.value)} required maxLength={14} />
+          <Input type="password" placeholder="Senha (mínimo 6 caracteres)" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} />
+          <SubmitButton type="submit">Cadastrar</SubmitButton>
+        </Form>
+        {error && <ErrorMessage>{error}</ErrorMessage>}
+        <LinkText>
+          Já tem conta? <Link to="/login">Entrar</Link>
+        </LinkText>
+      </Card>
+    </Container>
   );
 }

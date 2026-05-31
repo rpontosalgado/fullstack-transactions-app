@@ -1,60 +1,28 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { ThemeProvider } from 'styled-components';
 import { AuthProvider } from './contexts/AuthContext';
-import Layout from './components/Layout';
-import { ProtectedRoute } from './components/ProtectedRoute';
+import { theme } from './theme';
 import Home from './pages/Home';
 import Login from './pages/Login';
 import Register from './pages/Register';
-import Extract from './pages/Extract';
-import Wallet from './pages/Wallet';
-import Reports from './pages/admin/Reports';
-import Upload from './pages/admin/Upload';
 
 function App() {
   return (
-    <AuthProvider>
-      <BrowserRouter>
-        <Routes>
-          <Route element={<Layout />}>
+    <ThemeProvider theme={theme}>
+      <AuthProvider>
+        <BrowserRouter>
+          <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
-            <Route
-              path="/extract"
-              element={
-                <ProtectedRoute>
-                  <Extract />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/wallet"
-              element={
-                <ProtectedRoute>
-                  <Wallet />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/admin/reports"
-              element={
-                <ProtectedRoute adminOnly>
-                  <Reports />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/admin/upload"
-              element={
-                <ProtectedRoute adminOnly>
-                  <Upload />
-                </ProtectedRoute>
-              }
-            />
-          </Route>
-        </Routes>
-      </BrowserRouter>
-    </AuthProvider>
+            <Route path="/extract" element={<Navigate to="/" replace />} />
+            <Route path="/wallet" element={<Navigate to="/" replace />} />
+            <Route path="/admin/reports" element={<Navigate to="/" replace />} />
+            <Route path="/admin/upload" element={<Navigate to="/" replace />} />
+          </Routes>
+        </BrowserRouter>
+      </AuthProvider>
+    </ThemeProvider>
   );
 }
 
