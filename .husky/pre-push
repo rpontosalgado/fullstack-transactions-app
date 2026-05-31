@@ -1,0 +1,2 @@
+#!/usr/bin/env sh
+yarn workspace server test && yarn workspace web test
