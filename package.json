@@ -1,5 +1,6 @@
 {
   "name": "fullstack-transactions-app",
+  "packageManager": "yarn@4.15.0",
   "private": true,
   "workspaces": [
     "packages/*"

@@ -24,9 +24,10 @@ interface Transaction {
 interface TransactionTableProps {
   filters: Record<string, string | undefined>;
   adminView?: boolean;
+  refreshKey?: number;
 }
 
-export default function TransactionTable({ filters, adminView }: TransactionTableProps) {
+export default function TransactionTable({ filters, adminView, refreshKey }: TransactionTableProps) {
   const { user } = useAuth();
   const [data, setData] = useState<Transaction[]>([]);
   const [page, setPage] = useState(1);
@@ -62,7 +63,7 @@ export default function TransactionTable({ filters, adminView }: TransactionTabl
       }
     }
     fetchTransactions();
-  }, [filters, page, limit, user?.id]);
+  }, [filters, page, limit, user?.id, refreshKey]);
 
   const totalPages = Math.ceil(total / limit);
 

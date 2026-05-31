@@ -30,23 +30,23 @@ export async function listTransactions(filters: TransactionQueryInput, userId?: 
   }
 
   if (filters.dateFrom || filters.dateTo) {
-    const dateFilter: Record<string, unknown> = {};
+    const dateFilter: Record<symbol, unknown> = {};
     if (filters.dateFrom) {
-      dateFilter['$gte'] = filters.dateFrom;
+      dateFilter[Op.gte] = filters.dateFrom;
     }
     if (filters.dateTo) {
-      dateFilter['$lte'] = filters.dateTo;
+      dateFilter[Op.lte] = filters.dateTo;
     }
     where['transactionDate'] = dateFilter;
   }
 
   if (filters.valueMin !== undefined || filters.valueMax !== undefined) {
-    const valueFilter: Record<string, number> = {};
+    const valueFilter: Record<symbol, unknown> = {};
     if (filters.valueMin !== undefined) {
-      valueFilter['$gte'] = filters.valueMin;
+      valueFilter[Op.gte] = filters.valueMin;
     }
     if (filters.valueMax !== undefined) {
-      valueFilter['$lte'] = filters.valueMax;
+      valueFilter[Op.lte] = filters.valueMax;
     }
     where['value'] = valueFilter;
   }

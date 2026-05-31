@@ -8,6 +8,8 @@ import authRoutes from './routes/auth.routes';
 import transactionRoutes from './routes/transaction.routes';
 import walletRoutes from './routes/wallet.routes';
 import { errorHandler } from './middleware/errorHandler';
+import { User } from './models/User';
+import { runSeed } from './seed-data';
 
 const app = express();
 
@@ -59,6 +61,13 @@ async function start() {
 
     await sequelize.sync();
     console.log('Database synchronized');
+
+    const userCount = await User.count();
+    if (userCount === 0) {
+      console.log('No data found, seeding database...');
+      await runSeed();
+      console.log('Database seeded');
+    }
 
     app.listen(env.port, () => {
       console.log(`Server running on port ${env.port}`);

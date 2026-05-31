@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Upload } from 'lucide-react';
+import { Upload, RefreshCw } from 'lucide-react';
 import FilterBar from '../components/FilterBar';
 import TransactionTable from '../components/TransactionTable';
 import IconButton from '../components/IconButton';
@@ -24,6 +24,7 @@ export default function AdminView({ onLogout }: AdminViewProps) {
   const [resultOpen, setResultOpen] = useState(false);
   const [uploadResult, setUploadResult] = useState<UploadResultData | null>(null);
   const [uploadKey, setUploadKey] = useState(0);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   function handleUploadSuccess(result: UploadResultData) {
     setUploadResult(result);
@@ -35,6 +36,7 @@ export default function AdminView({ onLogout }: AdminViewProps) {
     setResultOpen(false);
     setUploadResult(null);
     setUploadKey((k) => k + 1);
+    setRefreshKey((k) => k + 1);
   }
 
   return (
@@ -42,12 +44,13 @@ export default function AdminView({ onLogout }: AdminViewProps) {
       <Header>
         <Title>Relatórios</Title>
         <Actions>
+          <IconButton icon={<RefreshCw size={20} />} onClick={() => setRefreshKey((k) => k + 1)} ariaLabel="Atualizar" />
           <IconButton icon={<Upload size={20} />} onClick={() => setUploadOpen(true)} ariaLabel="Importar" />
           <LogoutButton onClick={onLogout}>Sair</LogoutButton>
         </Actions>
       </Header>
       <FilterBar onFilter={setFilters} showCPF />
-      <TransactionTable filters={filters} adminView />
+      <TransactionTable filters={filters} adminView refreshKey={refreshKey} />
       <Modal isOpen={uploadOpen} onClose={() => setUploadOpen(false)} ariaLabel="Importar">
         <UploadForm key={uploadKey} onSuccess={handleUploadSuccess} />
       </Modal>
