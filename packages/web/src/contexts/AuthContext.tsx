@@ -21,7 +21,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const tokenRef = useRef(token);
-  tokenRef.current = token;
 
   useEffect(() => {
     const id = apiClient.interceptors.request.use((config) => {
@@ -35,17 +34,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   async function login(email: string, password: string) {
     const { data } = await apiClient.post('/auth/login', { email, password });
+    tokenRef.current = data.token;
     setToken(data.token);
     setUser(data.user);
   }
 
   async function register(name: string, email: string, cpf: string, password: string) {
     const { data } = await apiClient.post('/auth/register', { name, email, cpf, password });
+    tokenRef.current = data.token;
     setToken(data.token);
     setUser(data.user);
   }
 
   function logout() {
+    tokenRef.current = null;
     setToken(null);
     setUser(null);
   }
