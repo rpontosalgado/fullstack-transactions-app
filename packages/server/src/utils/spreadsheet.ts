@@ -21,7 +21,16 @@ function formatDate(value: unknown): string {
     const day = String(parsed.d).padStart(2, '0');
     return `${parsed.y}-${month}-${day}`;
   }
-  return String(value ?? '').trim();
+
+  const str = String(value ?? '').trim();
+  if (!str) return '';
+
+  const match = str.match(/^(\d{2})[-/](\d{2})[-/](\d{4})$/);
+  if (match) {
+    return `${match[3]}-${match[2]}-${match[1]}`;
+  }
+
+  return str;
 }
 
 export function parseSpreadsheet(buffer: Buffer): SpreadsheetRow[] {
