@@ -1,18 +1,24 @@
 import cors from 'cors';
 import express from 'express';
 import rateLimit from 'express-rate-limit';
+import { apiReference } from '@scalar/express-api-reference';
 import { sequelize } from './config/database';
 import { env } from './config/env';
 import './models';
+import { getOpenApiSpec } from './docs/openapi';
 import authRoutes from './routes/auth.routes';
 import transactionRoutes from './routes/transaction.routes';
 import walletRoutes from './routes/wallet.routes';
 import { errorHandler } from './middleware/errorHandler';
+import { requestLogger } from './middleware/requestLogger';
 import { User } from './models/User';
 import { runSeed } from './seed-data';
 
 const app = express();
 
+if (process.env.NODE_ENV !== 'test') {
+  app.use(requestLogger);
+}
 app.use(cors());
 app.use(express.json());
 
@@ -38,6 +44,11 @@ app.use('/api/auth', authRoutes);
 app.use('/api/transactions', transactionRoutes);
 app.use('/api/wallet', walletRoutes);
 
+app.get('/api/docs.json', (_req, res) => {
+  res.json(getOpenApiSpec());
+});
+app.use('/api/docs', apiReference({ url: '/api/docs.json' }));
+
 app.use((_req, res) => {
   res.status(404).json({ error: 'Not found' });
 });
@@ -56,6 +67,9 @@ process.on('uncaughtException', (err) => {
 
 async function start() {
   try {
+    if (process.stdout.isTTY) {
+      console.clear();
+    }
     await sequelize.authenticate();
     console.log('Database connection established');
 
@@ -70,7 +84,12 @@ async function start() {
     }
 
     app.listen(env.port, () => {
+      const baseUrl = `http://localhost:${env.port}`;
       console.log(`Server running on port ${env.port}`);
+      console.log(`  API base:    ${baseUrl}/api`);
+      console.log(`  Health:      ${baseUrl}/api/health`);
+      console.log(`  OpenAPI:     ${baseUrl}/api/docs.json`);
+      console.log(`  Docs (UI):   ${baseUrl}/api/docs`);
     });
   } catch (error) {
     console.error('Failed to start server:', error);
