@@ -132,6 +132,21 @@ yarn dev
 
 This starts both the server (`http://localhost:3001`) and the web app (`http://localhost:5173`) concurrently. You can also start them individually with `yarn dev:server` or `yarn dev:web`.
 
+### API Documentation
+
+Once the server is running, interactive API documentation is available at:
+
+- **Scalar UI**: <http://localhost:3001/api/docs>
+- **Raw OpenAPI 3.0 JSON**: <http://localhost:3001/api/docs.json>
+
+The spec is generated from the same Zod schemas that validate incoming requests, plus dedicated response schemas:
+
+- Input request bodies and query parameters: `packages/server/src/validators/schemas.ts` (`.openapi()` metadata on every field)
+- Response bodies (User, AuthResponse, Transaction, etc.): `packages/server/src/docs/response-schemas.ts`
+- Endpoint metadata (method, path, tags, security, responses): `packages/server/src/docs/registry.ts`
+
+To document a new endpoint, add a `registerPath` call in `docs/registry.ts` referencing the relevant Zod schema. Adding a new field to an existing Zod schema automatically updates the spec.
+
 ---
 
 ## Default Users
